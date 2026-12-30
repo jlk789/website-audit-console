@@ -177,4 +177,4 @@ Open questions:
 - [ ] Which log formats to support at launch (Apache, Nginx, Cloudflare, CDN exports)?
 - [ ] Default measurement window per check type for verification
 - [ ] Starting effort-hour estimates per check
-- [ ] Licence for the repo
+- [x] Licence for the repo: MIT (decided 2026-11-06)
