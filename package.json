@@ -1,8 +1,23 @@
 {
   "name": "webmastery-console",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
   "description": "Local-first website audit: Search Console history, crawl, checks and findings ranked by value at stake.",
+  "keywords": [
+    "seo",
+    "website-audit",
+    "google-search-console",
+    "crawler",
+    "mcp",
+    "claude",
+    "sqlite",
+    "local-first"
+  ],
+  "homepage": "https://github.com/jlk789/website-audit-console#readme",
+  "bugs": {
+    "url": "https://github.com/jlk789/website-audit-console/issues"
+  },
+  "license": "MIT",
+  "author": "James Kupka",
   "type": "module",
   "bin": {
     "webmastery-console": "dist/cli/index.js"
@@ -18,7 +33,7 @@
     "url": "git+https://github.com/jlk789/website-audit-console.git"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json && node -e \"require('node:fs').chmodSync('dist/cli/index.js', 0o755)\"",
+    "build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.build.json && node -e \"require('node:fs').chmodSync('dist/cli/index.js', 0o755)\"",
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",

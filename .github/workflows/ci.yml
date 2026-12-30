@@ -29,3 +29,7 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npx --yes . --help
+      # Install the packed package into an empty folder and run it as a user would.
+      - run: npm pack
+      - run: node scripts/package-smoke.mjs webmastery-console-*.tgz
+        shell: bash

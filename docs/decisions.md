@@ -2,7 +2,46 @@
 
 A dated log of decisions that shape scope, schema, the check contract or how the project is run. Newest first. Each entry says what was decided and why.
 
+## 2026-12-02
+
+**The research analysis (`research/content-model/analyze.mjs`) is resumable, and its page-type rules were refined against the full crawl.** Still no changes to `src/`, the schema or the package.
+- **Resumable.** Each site's read of `data.db` and its CMS check are cached in `<data>/analysis/cache/` (a site's read is reused only while its database is unchanged), and `--max-seconds <n>` stops a run early; running the same command again continues. Page-type rules are applied fresh on every run, so changing a rule never re-reads a database. Why: on 2026-12-02 the shell running the first full analysis restarted mid-run; reading the largest databases (Postman 621 MB, Zapier 308 MB) over the folder link took longer than one command may run.
+- **Rules refined** after the first pass left over a third of URLs unclassified. Section names in French, German, Italian, Spanish and Portuguese are recognised (for example `/glossaire`, `/veranstaltungen-webinare`, `/ressourcen`). Folder words such as "case study", "event" and "template" now match only folder segments, not a page's own slug, so `/blog/...-case-study` stays a blog post. Locale folders need a known language code (`/ai-demo` was being read as a locale), and `id`, `ms` and `hi` were added. New types: authors and contributors, press and news, services and training, AI-readable pages (`/llms.txt`, `/llm-info`), site utilities, and files. `/mcp` counts as integrations.
+- **CMS fingerprints tightened.** Squarespace and Sitecore now need their asset hosts or markers, not a mention of the name in page text (both gave false positives).
+- Result: 70 of 78 sites counted; on the median site 7% of URLs stay unclassified, mostly one-off sections. Eight sites answered the crawler with 403 and are reported as blocked.
+
+## 2026-12-01
+
+**A research crawl of 78 B2B SaaS marketing sites, run with the console as it is: no changes to `src/`, the schema or the package.** It lives in `research/content-model/`, outside `src/` and outside the npm package (`files` ships only `dist`):
+- `sites.txt`: the 78 "In sample" sites from JK's site search sample of Oct 23, 2026. The 5 that failed the screen and the 2 search-vendor controls are left out.
+- `resolve-origin.mjs`: finds the origin each site redirects to, because a crawl stays on one exact origin.
+- `crawl-sites.ps1`: for each site, `init` and `crawl --max-pages 200` with its own `--home` folder under `%USERPROFILE%\webmastery-research\content-model\<site>\`. It skips finished sites, continues an unfinished crawl and logs every run.
+- `README.md`: what the folder is and how to run it.
+- `analyze.mjs`: reads each site's `data.db` read-only (Node's built-in `node:sqlite`, no new dependency), sorts URLs into page types by path, and writes shares and counts per type. With `--cms` it re-fetches up to 3 pages per site that the crawl already fetched, to detect the CMS and framework. A 403 is recorded, not worked around.
+
+Why: step 2 of a separate project, a canonical content model for B2B SaaS marketing sites, needs to know which page types these sites publish and how common each is. The crawler already stores every sitemap URL, plus titles, H1s, canonicals and links, which is what that analysis needs. A separate home per site keeps kupka.ca's database untouched and needs no multi-site schema while M6 is still being released. JK chose to use the console's crawler and asked for this note (2026-12-01); Claude added the files. A test crawl showed some sites (Prophix, Jobber's sitemap) answer the crawler's honest user agent with 403; those sites are reported as blocked, never retried with a disguised user agent.
+
+What it is not: no checks, audits or Search Console run against these sites. The crawler stays polite: it obeys robots.txt, sends its honest user agent and runs 2 requests at a time, capped at 200 pages a site.
+
+Known gaps:
+- The console records no CMS fingerprint, so `analyze.mjs --cms` detects it outside the console.
+- A proper multi-site or research mode is a separate decision, if it is ever wanted.
+
 ## 2026-11-06
+
+**Dogfood review for v0.1: no false positives on kupka.ca.** All 16 open findings of the 21:30 audit, checked by hand against the live site:
+- The 404 (`/first-paint/four-names-one-failure-surface/`) still returns 404, and `/first-paint/` is a sensible 301 target.
+- The 13 tag pages are self-canonical, indexable and absent from the only sitemap (`/sitemap.xml` lists no `/tags/` URL).
+- `http://kupka.ca/` goes to `https://kupka.ca/` and then to `https://www.kupka.ca/`, two hops.
+- `/a-labour-of-love/the-seat` answers 307 to its slash version.
+
+The two 90-day checks are skipped (108 of 180 days of search data), so they are untested on real data. Why: the M6 "done when" asks for a hand review before release.
+
+**Licence: MIT** (resolves the open question). The package drops `"private": true` and is published as `webmastery-console` 0.1.0. Why: JK's choice; the shortest well-known permissive licence and the usual default for free developer tools.
+
+**The npm package ships compiled JavaScript only, without source maps.** Why: the maps pointed at `src/`, which is not in the package, and doubled its file count. The source is on GitHub.
+
+**CI installs the packed package into an empty folder on every OS** and runs `--help`, `init` and the MCP server from it. Why: tests in the repo prove the code works, not that what users download from npm does (missing files, the bin script, the native SQLite binary).
 
 **Findings that share one fix carry a `fixGroup`, and `plan_sprint` costs the group once** (check contract change, rule 12; migration 3 adds `findings.fix_group`). A group is the findings of one check with the same `fixGroup` text; it costs the largest effort among them and is picked or skipped whole, at the rank of its top finding. Each page keeps its own finding, key, evidence and lifecycle. First user: `indexing.indexable-not-in-sitemap` (version 2) groups pages missing from the same first path folder when there are at least `minGroupSize` (2) of them, e.g. "Add the /tags/ section to the sitemap". Why: on kupka.ca, 13 tag pages cost 1.3 h in a sprint though one sitemap setting fixes them all, so a 1-hour sprint left out the redirect chain and the 307 link. Claude in Claude Desktop spotted this while testing `plan_sprint`; JK approved it for M5. Other checks can group later where one fix is likely (for example a redirect map deployed at once); 404s and redirects stay one fix each for now.
 
@@ -111,4 +150,3 @@ A dated log of decisions that shape scope, schema, the check contract or how the
 ## Open
 
 - Shared, Google-verified OAuth client: when to start verification, and on which domain (after v0.1)
-- Licence (needed by M6; the package stays private until then)

@@ -2,6 +2,7 @@
 node_modules/
 dist/
 coverage/
+*.tgz
 
 # Local databases (user data must never be committed)
 *.db

@@ -6,7 +6,27 @@ The npm package and command are called `webmastery-console`.
 
 ## Status
 
-Pre-release. v0.1 is being built (see [docs/v0.1-plan.md](docs/v0.1-plan.md)). `init`, `connect google`, `sync`, `crawl`, `audit` (all 31 v0.1 checks) and `mcp` (six tools for Claude Desktop) work so far.
+v0.1: Search Console sync, a crawler, 31 checks across indexing, redirects, hosts and search performance, and six tools for Claude Desktop. See [CHANGELOG.md](CHANGELOG.md) and [docs/v0.1-plan.md](docs/v0.1-plan.md).
+
+## Quick start
+
+You need [Node.js](https://nodejs.org/) 24 or later. Install the command once:
+
+```bash
+npm install -g webmastery-console
+```
+
+Or put `npx -y` in front of each command below instead of installing it. Then, for your site:
+
+```bash
+webmastery-console init --site https://example.com/ --brand example
+webmastery-console connect google --oauth-client path/to/client_secret_XXXX.json
+webmastery-console sync
+webmastery-console crawl
+webmastery-console audit
+```
+
+Each step is explained below. Setting up Google access takes about ten minutes the first time ([Connecting Google Search Console](#connecting-google-search-console)). You can also skip `connect google` and `sync`: the crawl-based checks still run, and the ones that need Search Console are listed as skipped.
 
 ## Getting started
 
@@ -138,7 +158,7 @@ An unknown check or threshold name stops the audit with a message listing the va
 
 `webmastery-console mcp` starts an MCP server that Claude Desktop runs for you. It reads the same home folder as the commands above, so run `init`, `connect google`, `sync`, `crawl` and `audit` first.
 
-Add it to Claude Desktop's config file (Settings → Developer → Edit Config; on Windows the file is `%APPDATA%\Claude\claude_desktop_config.json`), then quit and restart Claude Desktop:
+Add it to Claude Desktop's config file (Settings → Developer → Edit Config), then quit Claude Desktop fully and start it again:
 
 ```json
 {
@@ -151,7 +171,7 @@ Add it to Claude Desktop's config file (Settings → Developer → Edit Config; 
 }
 ```
 
-Until the package is published, point at your local build instead: `"command": "node"` and `"args": ["C:\\path\\to\\website-audit-console\\dist\\cli\\index.js", "mcp"]`. Add `"--home", "<folder>"` before `"mcp"` if your data is not in `~/.webmastery-console`.
+Add `"--home", "<folder>"` before `"mcp"` if your data is not in `~/.webmastery-console`. To run a local build instead (when developing), use `"command": "node"` and `"args": ["C:\\path\\to\\website-audit-console\\dist\\cli\\index.js", "mcp"]`.
 
 | Tool | What to ask |
 | --- | --- |
@@ -163,6 +183,21 @@ Until the package is published, point at your local build instead: `"command": "
 | `query_data` | Anything else, as one read-only SQL query. Writes are refused |
 
 Search queries and page text are written by strangers and can contain instructions aimed at an AI. Every reply puts that text in a marked block and tells Claude to treat it as data only.
+
+## Troubleshooting
+
+- **The tools don't appear in Claude Desktop.** Check the config file is the one Claude Desktop reads: open it from **Settings → Developer → Edit Config** rather than by path. Windows installs from the Microsoft Store keep it under `%LOCALAPPDATA%\Claude-Data\` (or `%LOCALAPPDATA%\Packages\Claude_*\LocalCache\Roaming\Claude\`), not `%APPDATA%\Claude\`.
+- **Your change to the config disappears.** Claude Desktop rewrites the file while it runs. Quit it fully (from the system tray or menu bar, not just the window), edit the file, then start it again.
+- **The tools appear a little late.** The first start can take several seconds, and the first `npx` run also downloads the package. If a new chat doesn't have the tools, wait a moment and start another.
+- **Claude answers without calling a tool.** Name the tool: "Use explain_finding on finding 28".
+- **Something else fails.** Claude Desktop writes the server's output to its log folder, in `mcp-server-webmastery-console.log`. Running `webmastery-console mcp` in a terminal shows startup errors directly (it then waits for input; press Ctrl+C).
+
+## Privacy
+
+- **Your data stays on your machine.** Everything the console collects is in your home folder (see [Where your data lives](#where-your-data-lives)).
+- **It connects to two places:** your own site, when it crawls, and Google's sign-in and Search Console APIs, with the credentials you created. Nothing else.
+- **No telemetry, analytics or update checks.** The console never reports anything about you or your site to anyone.
+- **Claude Desktop** sees what its tools return, like any conversation with Claude.
 
 ## Principles
 
@@ -210,3 +245,8 @@ npx . --help
 - [v0.1 plan](docs/v0.1-plan.md)
 - [Check contract](docs/check-contract.md)
 - [Decisions](docs/decisions.md)
+- [Changelog](CHANGELOG.md)
+
+## Licence
+
+[MIT](LICENSE)
